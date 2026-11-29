@@ -29,21 +29,43 @@ def title(name, summary):
     ]
 
 
+def width(node):
+    """How thick the branch up to a node is. It grows with the square root of
+    the leaves above it, like branches on a real tree."""
+    return round(2 * math.sqrt(count(node)), 1)
+
+
 def branches(tree, at):
-    """An S-curve from each node to each of its children. A branch gets thicker
-    with the square root of the leaves above it, like branches on a real tree."""
+    """The trunk, then an S-curve from each node to each of its children."""
     parts = []
     for node in at:
         for child in ast.iter_child_nodes(node):
-            if child in at:
-                w = round(2 * math.sqrt(count(child)), 1)
-                x1, y1 = at[node]
-                x2, y2 = at[child]
-                mid = (y1 + y2) / 2
-                # The trunk is cut flat where it meets the ground.
-                cap = "butt" if node is tree else "round"
-                parts.append(f'<path d="M {x1} {y1} C {x1} {mid}, {x2} {mid}, {x2} {y2}" fill="none" stroke="{INK}" stroke-width="{w}" stroke-linecap="{cap}"/>')
+            if child not in at:
+                continue
+            if node is tree:
+                parts.append(trunk(at[node], at[child], width(child), widest(child, at)))
+                continue
+            x1, y1 = at[node]
+            x2, y2 = at[child]
+            mid = (y1 + y2) / 2
+            parts.append(f'<path d="M {x1} {y1} C {x1} {mid}, {x2} {mid}, {x2} {y2}" fill="none" stroke="{INK}" stroke-width="{width(child)}" stroke-linecap="round"/>')
     return parts
+
+
+def widest(node, at):
+    """The width of the thickest branch growing out of a node."""
+    sizes = [width(child) for child in ast.iter_child_nodes(node) if child in at]
+    return max(sizes, default=width(node))
+
+
+def trunk(ground, top, bottom_width, top_width):
+    """The trunk, flat on the ground. It narrows as it rises, so at the top it's
+    as wide as the thickest branch it holds, and they join without a step."""
+    x1, y1 = ground
+    x2, y2 = top
+    left_bottom, right_bottom = round(x1 - bottom_width / 2, 1), round(x1 + bottom_width / 2, 1)
+    left_top, right_top = round(x2 - top_width / 2, 1), round(x2 + top_width / 2, 1)
+    return f'<path d="M {left_bottom} {y1} L {left_top} {y2} L {right_top} {y2} L {right_bottom} {y1} Z" fill="{INK}"/>'
 
 
 def joints(at):

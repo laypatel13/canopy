@@ -1,6 +1,8 @@
 # canopy
 
-I play my LeetCode solutions back as a growing tree, one call at a time.
+I play my LeetCode solutions back as a growing tree, one call at a time. 😆
+
+It all started with curiosity - what would a Python function look like if I parsed it and saw every piece on its own? So I broke popular Python functions into pieces. Then it hit me. If I can parse code and draw it, why not my own LeetCode solutions? That became posters, and now it's an animation you can play.
 
 <p align="center">
   <img src="media/max-depth.gif" width="720" alt="My maxDepth solution for LeetCode 104 playing back. Calls grow up from the ground as circles, the running line is lit in the code, the call stack updates, and the input tree hangs under the ground.">
@@ -10,8 +12,17 @@ I play my LeetCode solutions back as a growing tree, one call at a time.
 
 ```bash
 git clone https://github.com/laypatel13/canopy
+```
+```bash
 cd canopy
+```
+```bash
 pip install -e .
+```
+
+Then save a LeetCode solution as `104.py` and run:
+
+```bash
 canopy 104.py "root = [3,9,20,null,null,15,7]"
 ```
 
@@ -26,7 +37,13 @@ Open `104.html` and press Play. You also get `104.svg`, a [poster](posters/max-d
 
 ## Why
 
-Recursion clicked for me when I watched each call's values step by step. So now every solution I write gets played back.
+I wanted to learn data structures and algorithms (DSA) 😭 but it felt hard and I had no motivation. So I'm building something that helps me learn it in a better way.
+
+Recursion clicked for me when I watched each call's values step by step. So now every solution I write gets played back. Weird how I started straight with recursion and trees. I knew the basic ideas but had never done the questions.
+
+Maybe it works as a log too. I see a lot of people logging their solutions on GitHub (LeetCode already has its own heatmap, duhhh, but who am I to judge). Maybe this makes that log better for them.
+
+I'll keep improving it along the way. Let's see if it gets me doing DSA regularly, at least.
 
 ## Not yet
 
@@ -35,5 +52,3 @@ It draws binary trees and lists under the ground. Linked lists, grids, strings a
 ## Inside
 
 Small files, one job each. `canopy/player/` is the player, `canopy/poster/` draws the poster, and [DESIGN.md](DESIGN.md) is the look. My first learning steps are still in `steps/`.
-
-Along the way I learned a little about stacks, queues, breadth-first search and depth-first search. 😆
