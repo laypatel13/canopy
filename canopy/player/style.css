@@ -80,6 +80,7 @@ input[type=range] { width: 100%; accent-color: var(--peach); }
 .row .num { color: var(--muted); text-align: right; padding-right: 16px; user-select: none; }
 .row.now { background: var(--butter); }
 .row.now .num { color: var(--plum); }
+.row.doc { grid-template-columns: 44px minmax(0, 1fr); white-space: pre-wrap; }
 .row.doc span { color: var(--muted); }
 .keyword { color: var(--muted); }
 .name { font-weight: 500; }
@@ -114,6 +115,7 @@ input[type=range] { width: 100%; accent-color: var(--peach); }
 .call.active circle { fill: var(--peach); }
 .call .ret { fill: var(--plum); font: var(--size-label) var(--mono); dominant-baseline: central; opacity: 0; transition: opacity var(--quick); paint-order: stroke; stroke: var(--cream); stroke-width: 5px; stroke-linejoin: round; }
 .call.returned .ret { opacity: 1; }
+.call .side { fill: var(--muted); font: var(--size-label) var(--mono); dominant-baseline: central; paint-order: stroke; stroke: var(--cream); stroke-width: 5px; stroke-linejoin: round; }
 .token rect { fill: var(--mint); stroke: var(--plum); stroke-width: 1.5; }
 .token text { fill: var(--plum); font: 500 var(--size-label) var(--mono); text-anchor: middle; dominant-baseline: central; }
 .ground-line { stroke: var(--plum); stroke-width: 1.5; }

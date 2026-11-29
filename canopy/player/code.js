@@ -19,7 +19,8 @@ function paint(text) {
   });
 }
 
-// One row per line of code. Docstring lines are dimmed and cut short.
+// One row per line of code. Docstring lines are dimmed, and a long one wraps
+// onto the next row, keeping its indent, instead of running off the side.
 let inDocstring = false;
 const codeRows = lines.map((text, i) => {
   const quotes = (text.match(/"""|'''/g) || []).length;
@@ -28,8 +29,12 @@ const codeRows = lines.map((text, i) => {
 
   const row = document.createElement('div');
   row.className = isDoc ? 'row doc' : 'row';
-  const shown = isDoc ? escapeHtml(clip(text, 54)) : paint(text);
-  row.innerHTML = `<span class="num">${i + 1}</span><span>${shown}</span>`;
+  if (isDoc) {
+    const indent = text.length - text.trimStart().length;
+    row.innerHTML = `<span class="num">${i + 1}</span><span style="padding-left: ${indent}ch">${escapeHtml(text.trimStart())}</span>`;
+  } else {
+    row.innerHTML = `<span class="num">${i + 1}</span><span>${paint(text)}</span>`;
+  }
   byId('code').appendChild(row);
   return row;
 });

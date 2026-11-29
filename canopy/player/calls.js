@@ -65,10 +65,19 @@ valuesSeen.forEach((values, arg) => {
   if (values.size > 1) varying.add(arg);
 });
 
-// The words inside a call's circle.
-function label(i) {
-  const shown = Object.entries(args[i] || {})
+// The arguments that change, as short text: ["11", "13"] for hasPathSum(node 11, 13).
+function changing(i) {
+  return Object.entries(args[i] || {})
     .filter(([arg]) => varying.has(arg))
     .map(([, value]) => short(value));
-  return clip(shown.join(', '), 5);
+}
+
+// The words inside a call's circle: the first argument that changes.
+function label(i) {
+  return clip(changing(i)[0] || '', 5);
+}
+
+// Any other arguments that change, written beside the circle.
+function sideLabel(i) {
+  return clip(changing(i).slice(1).join(', '), 10);
 }

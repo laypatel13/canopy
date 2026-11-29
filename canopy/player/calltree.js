@@ -31,11 +31,15 @@ calls.forEach((call, i) => {
   val.textContent = label(i);
   if (RADIUS < 12) val.style.fontSize = Math.max(7, RADIUS * 0.8) + 'px';
 
+  // Other arguments that change, like what's left of the target in 112, go on the left.
+  const side = sideLabel(i);
+  if (side) add('text', { class: 'side', x: -RADIUS - 7, 'text-anchor': 'end' }, g).textContent = side;
+
   // A leaf writes what it returned above itself; other calls write it to the right.
   const ret = children[i].length
     ? add('text', { class: 'ret', x: RADIUS + 7 }, g)
     : add('text', { class: 'ret', y: -RADIUS - 11, 'text-anchor': 'middle' }, g);
-  ret.textContent = clip(short(call.returned), 8);
+  ret.textContent = clip(short(call.returned), 12);
   circles[i] = g;
 });
 
@@ -57,7 +61,7 @@ function fly(i) {
   const branch = branches[i];
   const length = branch.getTotalLength();
 
-  tokenText.textContent = clip(short(calls[i].returned), 8);
+  tokenText.textContent = clip(short(calls[i].returned), 12);
   const width = Math.max(22, tokenText.getComputedTextLength() + 14);
   tokenBox.setAttribute('width', width);
   tokenBox.setAttribute('x', -width / 2);
