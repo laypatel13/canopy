@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canopy"
+version = "0.2.0"
+description = "Draw Python code as a tree, and watch a LeetCode solution run."
+readme = "README.md"
+requires-python = ">=3.9"
+
+[project.scripts]
+canopy = "canopy.__main__:main"
+
+[tool.setuptools]
+packages = ["canopy", "canopy.poster"]
+
+[tool.setuptools.package-data]
+canopy = ["player/*", "player/views/*"]

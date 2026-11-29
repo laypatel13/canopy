@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  The player page. When canopy writes 104.html it copies style.css and every
+  script below into this page, and puts the run's data in place of RUN.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>canopy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz@0,6..72;1,6..72&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="side">
+    <header>
+      <h1 id="title"></h1>
+      <p id="summary"></p>
+    </header>
+    <div class="controls">
+      <button id="restart" aria-label="Restart">↺</button>
+      <button id="back">‹ Back</button>
+      <button id="play" class="play">Play</button>
+      <button id="next">Next ›</button>
+      <span class="count" id="count"></span>
+    </div>
+    <input type="range" id="scrub" min="0" value="0" aria-label="Step">
+    <p class="say" id="say"></p>
+    <div class="code" id="code"></div>
+    <section>
+      <h2>call stack</h2>
+      <ol class="frames" id="frames"></ol>
+    </section>
+  </div>
+  <div class="stage">
+    <svg id="tree" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The call tree, growing as the solution runs"></svg>
+  </div>
+</main>
+<script>const run = /*RUN*/;</script>
+<script src="helpers.js"></script>
+<script src="calls.js"></script>
+<script src="stage.js"></script>
+<script src="code.js"></script>
+<script src="calltree.js"></script>
+<script src="views/tree.js"></script>
+<script src="views/list.js"></script>
+<script src="soil.js"></script>
+<script src="stack.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

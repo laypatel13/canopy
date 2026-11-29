@@ -1,0 +1,148 @@
+/* The player: code on the left, the drawing on the right, on a dark page. */
+
+:root {
+  --bg: #0e0e0d;
+  --panel: #151513;
+  --line: #262522;
+  --ink: #ece7de;
+  --muted: #8f8a80;
+  --dim: #55534e;
+  --green: #4fd08b;
+  --amber: #f2a65a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--ink); }
+body {
+  font: 14px/1.5 'Geist Mono', ui-monospace, monospace;
+  min-height: 100vh;
+  padding: 40px 56px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+  gap: 48px;
+  flex: 1;
+}
+
+/* ---- left side: title, buttons, code and call stack ---- */
+
+.side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+header { margin-bottom: 6px; }
+header h1 { font: 400 56px/1.05 Newsreader, Georgia, serif; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+header p { font: 400 21px/1.35 Newsreader, Georgia, serif; color: var(--muted); margin-top: 12px; }
+h2 { font: 500 11px/1 'Geist Mono', monospace; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+
+/* buttons, the step bar and the sentence under them */
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+button {
+  font: 500 13px 'Geist Mono', monospace;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  height: 36px;
+  padding: 0 14px;
+  cursor: pointer;
+  transition: border-color .15s, transform .1s, background-color .15s;
+}
+button:hover { border-color: var(--muted); }
+button:active { transform: translateY(1px); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button.play { background: var(--ink); color: var(--bg); border-color: var(--ink); min-width: 84px; }
+.count { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--amber); }
+.say { min-height: 1.5em; color: var(--ink); font-size: 14px; }
+.say b { color: var(--green); font-weight: 500; }
+.say i { color: var(--amber); font-style: normal; }
+
+/* the code, one row per line; the running line is amber */
+.code {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 0;
+  font-size: 13px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dim) transparent;
+}
+.row { display: grid; grid-template-columns: 40px max-content; white-space: pre; border-left: 3px solid transparent; transition: background-color .2s, border-color .2s; }
+.row .num { color: var(--dim); text-align: right; padding-right: 16px; user-select: none; }
+.row.now { background: rgba(242, 166, 90, 0.10); border-left-color: var(--amber); }
+.row.now .num { color: var(--amber); }
+.row.doc { opacity: 0.45; }
+.keyword { color: var(--muted); }
+.name { color: var(--green); }
+.itself { color: var(--amber); }
+.string { color: var(--muted); }
+.comment { color: var(--dim); font-style: italic; }
+
+/* the call stack, running call on top */
+.frames { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.frame { border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 8px; padding: 8px 12px; color: var(--muted); font-size: 12.5px; }
+.frame .signature { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame .vars { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; }
+.frame.top { border-left-color: var(--amber); color: var(--ink); background: var(--panel); }
+.frame.top .signature { color: var(--amber); }
+.var.new { color: var(--green); }
+
+/* ---- right side: the drawing ---- */
+
+.stage { position: sticky; top: 24px; align-self: start; height: calc(100vh - 48px); min-height: 480px; display: flex; flex-direction: column; min-width: 0; }
+.stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* the call tree above the ground */
+.edge { fill: none; stroke: var(--muted); stroke-linecap: round; opacity: 0; transition: opacity .3s, stroke .25s; }
+.edge.shown { opacity: 0.45; }
+.edge.live { stroke: var(--ink); opacity: 1; }
+.trunk { stroke: var(--ink); }
+.call { opacity: 0; transition: opacity .3s; }
+.call.shown { opacity: 1; }
+.call circle { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; transition: fill .25s, stroke .25s; }
+.call .val { fill: var(--muted); font: 500 12px 'Geist Mono', monospace; text-anchor: middle; dominant-baseline: central; transition: fill .25s; }
+.call.live circle { stroke: var(--ink); }
+.call.live .val { fill: var(--ink); }
+.call.active circle { fill: var(--amber); stroke: var(--amber); }
+.call.active .val { fill: var(--bg); }
+.call .ret { fill: var(--green); font: 12px 'Geist Mono', monospace; dominant-baseline: central; opacity: 0; transition: opacity .3s; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.call.returned .ret { opacity: 1; }
+.token rect { fill: var(--green); }
+.token text { fill: var(--bg); font: 500 12px 'Geist Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+.ground-line { stroke: var(--muted); stroke-width: 1; }
+.ground { fill: var(--muted); font: 13px 'Geist Mono', monospace; letter-spacing: 0.04em; }
+
+/* the input under the ground */
+.soil-label { fill: var(--dim); font: 12px 'Geist Mono', monospace; letter-spacing: 0.08em; }
+.in-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; opacity: 0.6; }
+.taproot { stroke-dasharray: 3 5; opacity: 0.45; }
+.in-node circle { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; transition: fill .25s, stroke .25s; }
+.in-node .val { fill: var(--ink); font: 500 12px 'Geist Mono', monospace; text-anchor: middle; dominant-baseline: central; transition: fill .25s; }
+.in-node .tag { fill: var(--amber); font: 11px 'Geist Mono', monospace; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.in-node.held circle { stroke: var(--amber); }
+.in-node.here circle { fill: var(--amber); stroke: var(--amber); }
+.in-node.here .val { fill: var(--bg); }
+.box rect { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; transition: stroke .2s; }
+.box .val { fill: var(--ink); font: 500 13px 'Geist Mono', monospace; text-anchor: middle; dominant-baseline: central; transition: fill .2s; }
+.box .index { fill: var(--dim); font: 10px 'Geist Mono', monospace; text-anchor: middle; }
+.box.pointed rect { stroke: var(--ink); }
+.box.new .val { fill: var(--green); }
+.pointer { transition: transform .35s ease, opacity .2s; }
+.pointer path { fill: var(--amber); }
+.pointer text { fill: var(--amber); font: 12px 'Geist Mono', monospace; text-anchor: middle; }
+
+/* phones and narrow windows: the title, then the drawing, then everything else */
+@media (max-width: 960px) {
+  body { padding: 28px 16px 32px; gap: 24px; }
+  header h1 { font-size: 44px; }
+  header p { font-size: 20px; }
+  main { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .side { display: contents; }
+  header { order: -2; }
+  .stage { order: -1; position: static; height: 62vh; min-height: 340px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
