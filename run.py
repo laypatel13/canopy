@@ -9,10 +9,14 @@ given = sys.argv[2]
 code = sys.stdin.read()
 
 class TreeNode:
+    made = 0
+
     def __init__(self, val=0, left=None, right=None):
         self.val = val
         self.left = left
         self.right = right
+        self.key = TreeNode.made
+        TreeNode.made += 1
 
 def parse(given):
     for word, py in [("null", "None"), ("true", "True"), ("false", "False")]:
@@ -61,6 +65,20 @@ def show(value):
         return f"node {value.val}"
     return repr(value)
 
+def snap(node):
+    if node is None:
+        return None
+    return {"key": node.key, "val": show(node.val), "left": snap(node.left), "right": snap(node.right)}
+
+def picture():
+    out = {}
+    for name, value in inputs.items():
+        if isinstance(value, TreeNode):
+            out[name] = snap(value)
+        elif isinstance(value, list):
+            out[name] = [show(v) for v in value]
+    return out
+
 steps = []
 calls = []
 stack = []
@@ -81,10 +99,14 @@ def tracer(frame, event, arg):
     if event == "return":
         calls[me]["returned"] = show(arg)
     seen = {}
+    focus = {}
     for name, value in frame.f_locals.items():
         if name != "self":
             seen[name] = show(value)
-    steps.append({"event": event, "line": frame.f_lineno, "call": me, "locals": seen})
+        if isinstance(value, TreeNode):
+            focus[name] = value.key
+    steps.append({"event": event, "line": frame.f_lineno, "call": me, "locals": seen,
+                  "picture": picture(), "focus": focus})
     if event == "return":
         stack.pop()
     return tracer
