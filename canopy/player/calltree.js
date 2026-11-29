@@ -35,7 +35,7 @@ calls.forEach((call, i) => {
   const ret = children[i].length
     ? add('text', { class: 'ret', x: RADIUS + 7 }, g)
     : add('text', { class: 'ret', y: -RADIUS - 11, 'text-anchor': 'middle' }, g);
-  ret.textContent = '→ ' + clip(short(call.returned), 8);
+  ret.textContent = clip(short(call.returned), 8);
   circles[i] = g;
 });
 

@@ -102,7 +102,7 @@ input[type=range] { width: 100%; accent-color: var(--peach); }
 .stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
 /* the call tree above the ground */
-.edge { fill: none; stroke: var(--plum); stroke-linecap: round; opacity: 0; transition: opacity var(--quick); }
+.edge { fill: none; stroke: var(--plum); opacity: 0; transition: opacity var(--quick); }
 .edge.shown { opacity: 0.3; }
 .edge.live { opacity: 1; }
 .call { opacity: 0; transition: opacity var(--quick); }
