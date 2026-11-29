@@ -6,7 +6,7 @@ document.title = `${run.name} · LeetCode ${run.number} · canopy`;
 
 const KEYWORDS = new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield self'.split(' '));
 
-// Colour one line of Python: keywords grey, names green, calls to itself amber.
+// Colour one line of Python: keywords muted, names bold, calls to itself underlined.
 function paint(text) {
   const parts = /(#.*$)|("""|'''|"[^"]*"|'[^']*')|(\b[A-Za-z_]\w*\b)|([&<>])/g;
   return text.replace(parts, (match, comment, string, word, symbol) => {

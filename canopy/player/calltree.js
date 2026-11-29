@@ -1,5 +1,5 @@
 // The call tree above the ground: a circle for each call, branches between
-// them, and the green value that flies home when a call returns.
+// them, and the mint value that flies home when a call returns.
 
 // Branches get thicker with the square root of the leaves above them, like the poster.
 function thickness(i) {
@@ -65,7 +65,7 @@ function fly(i) {
   cancelAnimationFrame(flyFrame);
   const start = performance.now();
   const tick = now => {
-    const t = Math.min(1, (now - start) / 620);
+    const t = Math.min(1, (now - start) / 650);
     // The branch is drawn from parent to child, so walk it backwards.
     const point = branch.getPointAtLength(length * (1 - ease(t)));
     token.setAttribute('transform', `translate(${point.x} ${point.y})`);

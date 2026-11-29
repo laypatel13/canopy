@@ -48,6 +48,6 @@ def draw(func, number, summary):
     parts += branches(tree, at)
     parts += joints(at)
     parts += words(leaves, at, itself)
-    parts += ground(ground_y, number, itself)
+    parts += ground(ground_y, number, leaves, itself)
     parts.append("</svg>")
     return "\n".join(parts)

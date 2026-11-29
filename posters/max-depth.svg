@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1697" viewBox="0 0 1200 1697">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;800&amp;family=Geist+Mono&amp;display=swap');
+.title { font: 800 76px Outfit, system-ui, sans-serif; fill: #2b2130; letter-spacing: -0.02em; }
+.doc { font: 500 26px Outfit, system-ui, sans-serif; fill: #6f6473; }
+.leaf { font: 18px 'Geist Mono', ui-monospace, monospace; dominant-baseline: central; }
+.ground { font: 14px 'Geist Mono', ui-monospace, monospace; fill: #6f6473; letter-spacing: 0.04em; }
+.joint { font: 14px 'Geist Mono', ui-monospace, monospace; fill: #6f6473; dominant-baseline: central; paint-order: stroke; stroke: #fdf9ec; stroke-width: 6px; stroke-linejoin: round; }
+</style>
+<rect width="1200" height="1697" fill="#fdf9ec"/>
+<text class="title" x="100" y="170">maxDepth</text>
+<text class="doc" x="100" y="218">Ask both sides how deep they are, keep the deeper one, add 1 for me. Monkey learned recursion🐒.</text>
+<path d="M 100.0 1092.3600000000001 C 100.0 766.3800000000001, 100.0 766.3800000000001, 100.0 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 233.33333333333334 875.04 C 233.33333333333334 657.72, 166.66666666666669 657.72, 166.66666666666669 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 233.33333333333334 875.04 C 233.33333333333334 657.72, 233.33333333333334 657.72, 233.33333333333334 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 233.33333333333334 875.04 C 233.33333333333334 657.72, 300.0 657.72, 300.0 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 366.6666666666667 875.04 C 366.6666666666667 657.72, 366.6666666666667 657.72, 366.6666666666667 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 266.6666666666667 1092.3600000000001 C 266.6666666666667 983.7, 233.33333333333334 983.7, 233.33333333333334 875.04" fill="none" stroke="#2b2130" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 266.6666666666667 1092.3600000000001 C 266.6666666666667 983.7, 366.6666666666667 983.7, 366.6666666666667 875.04" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 533.3333333333334 875.04 C 533.3333333333334 657.72, 500.0 657.72, 500.0 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 533.3333333333334 875.04 C 533.3333333333334 657.72, 566.6666666666667 657.72, 566.6666666666667 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 500.0 1092.3600000000001 C 500.0 766.3800000000001, 433.33333333333337 766.3800000000001, 433.33333333333337 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 500.0 1092.3600000000001 C 500.0 983.7, 533.3333333333334 983.7, 533.3333333333334 875.04" fill="none" stroke="#2b2130" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M 733.3333333333334 875.04 C 733.3333333333334 657.72, 700.0 657.72, 700.0 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 733.3333333333334 875.04 C 733.3333333333334 657.72, 766.6666666666667 657.72, 766.6666666666667 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 700.0 1092.3600000000001 C 700.0 766.3800000000001, 633.3333333333334 766.3800000000001, 633.3333333333334 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 700.0 1092.3600000000001 C 700.0 983.7, 733.3333333333334 983.7, 733.3333333333334 875.04" fill="none" stroke="#2b2130" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M 900.0 657.72 C 900.0 549.06, 833.3333333333334 549.06, 833.3333333333334 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 900.0 657.72 C 900.0 549.06, 900.0 549.06, 900.0 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 900.0 657.72 C 900.0 549.06, 966.6666666666667 549.06, 966.6666666666667 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 966.6666666666667 875.04 C 966.6666666666667 766.38, 900.0 766.38, 900.0 657.72" fill="none" stroke="#2b2130" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 966.6666666666667 875.04 C 966.6666666666667 657.72, 1033.3333333333335 657.72, 1033.3333333333335 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 966.6666666666667 875.04 C 966.6666666666667 657.72, 1100.0 657.72, 1100.0 440.4" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 966.6666666666667 1092.3600000000001 C 966.6666666666667 983.7, 966.6666666666667 983.7, 966.6666666666667 875.04" fill="none" stroke="#2b2130" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M 600.0 1309.6799999999998 C 600.0 1201.02, 100.0 1201.02, 100.0 1092.3600000000001" fill="none" stroke="#2b2130" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 600.0 1309.6799999999998 C 600.0 1201.02, 266.6666666666667 1201.02, 266.6666666666667 1092.3600000000001" fill="none" stroke="#2b2130" stroke-width="4.0" stroke-linecap="round"/>
+<path d="M 600.0 1309.6799999999998 C 600.0 1201.02, 500.0 1201.02, 500.0 1092.3600000000001" fill="none" stroke="#2b2130" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 600.0 1309.6799999999998 C 600.0 1201.02, 700.0 1201.02, 700.0 1092.3600000000001" fill="none" stroke="#2b2130" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 600.0 1309.6799999999998 C 600.0 1201.02, 966.6666666666667 1201.02, 966.6666666666667 1092.3600000000001" fill="none" stroke="#2b2130" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M 600.0 1527.0 C 600.0 1418.34, 600.0 1418.34, 600.0 1309.6799999999998" fill="none" stroke="#2b2130" stroke-width="8.0" stroke-linecap="butt"/>
+<circle cx="100.0" cy="1092.3600000000001" r="4" fill="#fdf9ec" stroke="#2b2130" stroke-width="1.5"/>
+<text class="joint" x="112.0" y="1092.3600000000001">args</text>
+<circle cx="366.6666666666667" cy="875.04" r="4" fill="#fdf9ec" stroke="#2b2130" stroke-width="1.5"/>
+<text class="joint" x="378.6666666666667" y="875.04">return</text>
+<circle cx="266.6666666666667" cy="1092.3600000000001" r="4" fill="#fdf9ec" stroke="#2b2130" stroke-width="1.5"/>
+<text class="joint" x="278.6666666666667" y="1092.3600000000001">if</text>
+<circle cx="966.6666666666667" cy="1092.3600000000001" r="4" fill="#fdf9ec" stroke="#2b2130" stroke-width="1.5"/>
+<text class="joint" x="978.6666666666667" y="1092.3600000000001">return</text>
+<circle cx="100.0" cy="440.4" r="6" fill="#cfa2f6" stroke="#2b2130" stroke-width="1.5"/>
+<text class="leaf" x="100.0" y="424.4" fill="#2b2130" transform="rotate(-90 100.0 424.4)">root</text>
+<text class="leaf" x="166.66666666666669" y="424.4" fill="#2b2130" transform="rotate(-90 166.66666666666669 424.4)">root</text>
+<text class="leaf" x="233.33333333333334" y="424.4" fill="#6f6473" transform="rotate(-90 233.33333333333334 424.4)">is</text>
+<text class="leaf" x="300.0" y="424.4" fill="#2b2130" transform="rotate(-90 300.0 424.4)">None</text>
+<text class="leaf" x="366.6666666666667" y="424.4" fill="#2b2130" transform="rotate(-90 366.6666666666667 424.4)">0</text>
+<text class="leaf" x="433.33333333333337" y="424.4" fill="#2b2130" transform="rotate(-90 433.33333333333337 424.4)">left</text>
+<circle cx="500.0" cy="440.4" r="6" fill="#fb9d6b" stroke="#2b2130" stroke-width="1.5"/>
+<text class="leaf" x="500.0" y="424.4" fill="#2b2130" transform="rotate(-90 500.0 424.4)">self.maxDepth</text>
+<text class="leaf" x="566.6666666666667" y="424.4" fill="#2b2130" transform="rotate(-90 566.6666666666667 424.4)">root.left</text>
+<text class="leaf" x="633.3333333333334" y="424.4" fill="#2b2130" transform="rotate(-90 633.3333333333334 424.4)">right</text>
+<circle cx="700.0" cy="440.4" r="6" fill="#fb9d6b" stroke="#2b2130" stroke-width="1.5"/>
+<text class="leaf" x="700.0" y="424.4" fill="#2b2130" transform="rotate(-90 700.0 424.4)">self.maxDepth</text>
+<text class="leaf" x="766.6666666666667" y="424.4" fill="#2b2130" transform="rotate(-90 766.6666666666667 424.4)">root.right</text>
+<text class="leaf" x="833.3333333333334" y="424.4" fill="#2b2130" transform="rotate(-90 833.3333333333334 424.4)">max</text>
+<text class="leaf" x="900.0" y="424.4" fill="#2b2130" transform="rotate(-90 900.0 424.4)">left</text>
+<text class="leaf" x="966.6666666666667" y="424.4" fill="#2b2130" transform="rotate(-90 966.6666666666667 424.4)">right</text>
+<text class="leaf" x="1033.3333333333335" y="424.4" fill="#6f6473" transform="rotate(-90 1033.3333333333335 424.4)">+</text>
+<text class="leaf" x="1100.0" y="424.4" fill="#2b2130" transform="rotate(-90 1100.0 424.4)">1</text>
+<line x1="100" y1="1527" x2="1100" y2="1527" stroke="#2b2130" stroke-width="1.5"/>
+<text class="ground" x="100" y="1577">LeetCode 104 · 2026-11-29</text>
+<text class="ground" x="1100" y="1577" text-anchor="end">calls itself</text>
+<circle cx="978.48" cy="1572" r="6" fill="#fb9d6b" stroke="#2b2130" stroke-width="1.5"/>
+<text class="ground" x="944.48" y="1577" text-anchor="end">input</text>
+<circle cx="885.6800000000001" cy="1572" r="6" fill="#cfa2f6" stroke="#2b2130" stroke-width="1.5"/>
+</svg>

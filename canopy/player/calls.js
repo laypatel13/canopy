@@ -35,7 +35,7 @@ for (let i = calls.length - 1; i >= 0; i--) {
   else leafCount[i] = children[i].reduce((sum, child) => sum + leafCount[child], 0);
 }
 
-// Functions that get called from inside the run. They are amber in the code.
+// Functions that get called from inside the run. They are underlined in peach in the code.
 const recursive = new Set();
 calls.forEach((call, i) => {
   if (call.parent !== null) recursive.add(names[i]);

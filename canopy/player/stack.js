@@ -48,7 +48,7 @@ function narrate(s) {
 }
 
 // The stack: the running call on top, then the call that made it, and so on.
-// Locals that just changed in the running call are green.
+// Locals that just changed in the running call are marked in mint.
 function showStack(s, stack) {
   const latest = latestSteps(s, new Set(stack));
   const fresh = new Set(changedLocals(s));

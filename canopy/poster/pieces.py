@@ -7,7 +7,7 @@ from datetime import date
 from html import escape
 
 from canopy.poster.leaves import SYMBOLS, count, label
-from canopy.poster.style import AMBER, BG, GREEN, INK, MUTED, PAD, W
+from canopy.poster.style import BG, INK, LABEL_SIZE, LAVENDER, MUTED, PAD, PEACH, W
 
 # These get a small ring and a word where they sit on the tree.
 JOINTS = {
@@ -58,31 +58,47 @@ def joints(at):
 
 
 def words(leaves, at, itself):
-    """Each leaf's word, standing upright along the top.
-    Calls to itself are amber, operators grey, values white and names green."""
+    """Each leaf's word, standing upright along the top. Operators are muted
+    and every other word is plum. A peach dot sits under a call to itself,
+    and a lavender dot under each input."""
     parts = []
     for leaf in leaves:
-        if leaf in itself:
-            colour = AMBER
-        elif type(leaf) in SYMBOLS:
-            colour = MUTED
-        elif isinstance(leaf, ast.Constant):
-            colour = INK
-        else:
-            colour = GREEN
         lx, ly = at[leaf]
+        if leaf in itself:
+            parts.append(dot(lx, ly, PEACH))
+        elif isinstance(leaf, ast.arg):
+            parts.append(dot(lx, ly, LAVENDER))
+        colour = MUTED if type(leaf) in SYMBOLS else INK
         ly -= 16
         parts.append(f'<text class="leaf" x="{lx}" y="{ly}" fill="{colour}" transform="rotate(-90 {lx} {ly})">{escape(label(leaf))}</text>')
     return parts
 
 
-def ground(y, number, itself):
-    """The ground line, with the problem number and today's date under it."""
+def dot(x, y, colour):
+    """A small pastel dot with a plum ring."""
+    return f'<circle cx="{x}" cy="{y}" r="6" fill="{colour}" stroke="{INK}" stroke-width="1.5"/>'
+
+
+def ground(y, number, leaves, itself):
+    """The ground line, with the problem number and today's date under it,
+    and on the right a key for the dots on the leaves."""
     where = f"LeetCode {number} · {date.today()}"
     parts = [
-        f'<line x1="{PAD}" y1="{y}" x2="{W - PAD}" y2="{y}" stroke="{MUTED}" stroke-width="1"/>',
+        f'<line x1="{PAD}" y1="{y}" x2="{W - PAD}" y2="{y}" stroke="{INK}" stroke-width="1.5"/>',
         f'<text class="ground" x="{PAD}" y="{y + 50}">{escape(where)}</text>',
     ]
+    key = []
+    if any(isinstance(leaf, ast.arg) for leaf in leaves):
+        key.append((LAVENDER, "input"))
     if itself:
-        parts.append(f'<text class="ground" x="{W - PAD}" y="{y + 50}" text-anchor="end" fill="{AMBER}">calls itself</text>')
+        key.append((PEACH, "calls itself"))
+
+    # Lay the key out from the right edge: each word, then its dot to its left.
+    # A Geist Mono letter is 0.6 of the font size wide, plus 0.04 letter spacing.
+    right = W - PAD
+    for colour, word in reversed(key):
+        parts.append(f'<text class="ground" x="{right}" y="{y + 50}" text-anchor="end">{word}</text>')
+        right -= len(word) * LABEL_SIZE * 0.64
+        parts.append(dot(right - 14, y + 45, colour))
+        right -= 48
     return parts

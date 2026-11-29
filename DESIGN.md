@@ -1,0 +1,52 @@
+# How canopy looks
+
+One look for the poster and the player. If something needs to change, change
+it here first, on purpose, and then in the two files that use it:
+`canopy/player/style.css` and `canopy/poster/style.py`.
+
+## Colours
+
+Each colour has one job.
+
+| Name     | Colour    | Job                                              |
+|----------|-----------|--------------------------------------------------|
+| board    | `#241e25` | the page behind the cards (player only)          |
+| cream    | `#fdf9ec` | the cards, and the poster's paper                |
+| line     | `#e8e1d0` | borders and quiet lines                          |
+| plum     | `#2b2130` | all text, branches and outlines                  |
+| muted    | `#6f6473` | quiet text: labels, line numbers, operators      |
+| peach    | `#fb9d6b` | running now, calls itself, the Play button       |
+| sky      | `#b0dafc` | waiting on the call stack                        |
+| mint     | `#b0efbc` | returned                                         |
+| lavender | `#cfa2f6` | your input                                       |
+| butter   | `#fce997` | the line of code running now                     |
+
+**The one rule:** text is plum or muted, on cream or on a pastel. Pastels are
+only ever fills: circles, highlights, buttons and dots. Pastel text is too
+faint to read, so it's never used.
+
+## Type
+
+Outfit for the title, the summary and the buttons. Geist Mono for the code
+and everything else.
+
+| Size | Player                  | Poster (print size) |
+|------|-------------------------|---------------------|
+| 1    | 44 title                | 76 title            |
+| 2    | 20 summary              | 26 summary          |
+| 3    | 14 code, text, buttons  | 18 leaf words       |
+| 4    | 12 labels               | 14 labels           |
+
+## Shape and space
+
+- Cards have 16px round corners. Buttons, chips and dots are fully round.
+- Space comes in four steps: 8, 12, 16 and 24. The gap between cards is 12.
+
+## Motion
+
+- 150ms: hovers, colour changes, things appearing.
+- 450ms: things that move, like tree nodes sliding and pointers stepping.
+- 650ms: a returned value flying home along its branch.
+
+Nothing moves unless the code did something. With reduced motion turned on,
+nothing moves at all.

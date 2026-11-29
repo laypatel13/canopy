@@ -4,7 +4,7 @@ and the word each leaf shows."""
 import ast
 import copy
 
-# Operators are drawn as grey leaves with their symbol.
+# Operators are drawn as muted leaves with their symbol.
 SYMBOLS = {
     ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/", ast.FloorDiv: "//",
     ast.Mod: "%", ast.Pow: "**", ast.LShift: "<<", ast.RShift: ">>",
@@ -92,7 +92,7 @@ def count(node):
 
 
 def calls_to_itself(func):
-    """The places where the function calls itself. They are drawn amber."""
+    """The places where the function calls itself. Each gets a peach dot."""
     found = []
     for node in ast.walk(func):
         if isinstance(node, ast.Call):

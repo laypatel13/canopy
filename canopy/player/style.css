@@ -1,144 +1,146 @@
-/* The player: code on the left, the drawing on the right, on a dark page. */
+/* The player: cream cards on a dark plum board. Every colour, size and speed
+   here comes from DESIGN.md, so use these names and don't add new ones. */
 
 :root {
-  --bg: #0e0e0d;
-  --panel: #151513;
-  --line: #262522;
-  --ink: #ece7de;
-  --muted: #8f8a80;
-  --dim: #55534e;
-  --green: #4fd08b;
-  --amber: #f2a65a;
+  --board: #241e25;
+  --cream: #fdf9ec;
+  --line: #e8e1d0;
+  --plum: #2b2130;
+  --muted: #6f6473;
+  --peach: #fb9d6b;      /* running now */
+  --sky: #b0dafc;        /* waiting */
+  --mint: #b0efbc;       /* returned */
+  --lavender: #cfa2f6;   /* your input */
+  --butter: #fce997;     /* the line running now */
+
+  --sans: Outfit, system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+  --size-title: 44px;
+  --size-summary: 20px;
+  --size-text: 14px;
+  --size-label: 12px;
+
+  --quick: 150ms;        /* hovers, colours, things appearing */
+  --move: 450ms;         /* things that move */
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: var(--bg); color: var(--ink); }
+html, body { background: var(--board); color: var(--plum); }
 body {
-  font: 14px/1.5 'Geist Mono', ui-monospace, monospace;
+  font: var(--size-text)/1.6 var(--mono);
   min-height: 100vh;
-  padding: 40px 56px 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+  padding: 12px;
 }
 main {
   display: grid;
-  grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
-  gap: 48px;
-  flex: 1;
+  grid-template-columns: minmax(360px, 500px) minmax(0, 1fr);
+  gap: 12px;
 }
+.card { background: var(--cream); border-radius: 16px; padding: 24px; }
 
 /* ---- left side: title, buttons, code and call stack ---- */
 
-.side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-header { margin-bottom: 6px; }
-header h1 { font: 400 56px/1.05 Newsreader, Georgia, serif; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-header p { font: 400 21px/1.35 Newsreader, Georgia, serif; color: var(--muted); margin-top: 12px; }
-h2 { font: 500 11px/1 'Geist Mono', monospace; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+header h1 { font: 800 var(--size-title)/1.05 var(--sans); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+header p { font: 500 var(--size-summary)/1.35 var(--sans); color: var(--muted); margin-top: 8px; }
+h2 { font: var(--size-label)/1 var(--mono); color: var(--muted); margin-bottom: 12px; }
 
 /* buttons, the step bar and the sentence under them */
+.player { display: flex; flex-direction: column; gap: 16px; }
 .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 button {
-  font: 500 13px 'Geist Mono', monospace;
-  color: var(--ink);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  height: 36px;
-  padding: 0 14px;
+  font: 500 var(--size-text) var(--sans);
+  color: var(--plum);
+  background: var(--cream);
+  border: 1.5px solid var(--plum);
+  border-radius: 999px;
+  height: 40px;
+  padding: 0 16px;
   cursor: pointer;
-  transition: border-color .15s, transform .1s, background-color .15s;
+  transition: background-color var(--quick), transform var(--quick);
 }
-button:hover { border-color: var(--muted); }
-button:active { transform: translateY(1px); }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-button.play { background: var(--ink); color: var(--bg); border-color: var(--ink); min-width: 84px; }
-.count { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-input[type=range] { width: 100%; accent-color: var(--amber); }
-.say { min-height: 1.5em; color: var(--ink); font-size: 14px; }
-.say b { color: var(--green); font-weight: 500; }
-.say i { color: var(--amber); font-style: normal; }
+button:hover { background: var(--line); }
+button:active { transform: scale(0.97); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; }
+button.play { background: var(--peach); min-width: 96px; }
+.count { margin-left: auto; color: var(--muted); font-size: var(--size-label); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--peach); }
+.say { min-height: 1.6em; }
+.say b, .say i { font-weight: 500; font-style: normal; border-radius: 999px; padding: 1px 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.say b { background: var(--mint); }
+.say i { background: var(--peach); }
 
-/* the code, one row per line; the running line is amber */
+/* the code, one row per line; the running line is butter */
 .code {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px 0;
-  font-size: 13px;
+  padding: 16px 0;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--dim) transparent;
+  scrollbar-color: var(--line) transparent;
 }
-.row { display: grid; grid-template-columns: 40px max-content; white-space: pre; border-left: 3px solid transparent; transition: background-color .2s, border-color .2s; }
-.row .num { color: var(--dim); text-align: right; padding-right: 16px; user-select: none; }
-.row.now { background: rgba(242, 166, 90, 0.10); border-left-color: var(--amber); }
-.row.now .num { color: var(--amber); }
-.row.doc { opacity: 0.45; }
+.row { display: grid; grid-template-columns: 44px max-content; white-space: pre; transition: background-color var(--quick); }
+.row .num { color: var(--muted); text-align: right; padding-right: 16px; user-select: none; }
+.row.now { background: var(--butter); }
+.row.now .num { color: var(--plum); }
+.row.doc span { color: var(--muted); }
 .keyword { color: var(--muted); }
-.name { color: var(--green); }
-.itself { color: var(--amber); }
+.name { font-weight: 500; }
+.itself { font-weight: 500; text-decoration: underline 2px var(--peach); text-underline-offset: 4px; }
 .string { color: var(--muted); }
-.comment { color: var(--dim); font-style: italic; }
+.comment { color: var(--muted); font-style: italic; }
 
-/* the call stack, running call on top */
-.frames { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-.frame { border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 8px; padding: 8px 12px; color: var(--muted); font-size: 12.5px; }
+/* the call stack, running call on top in peach, waiting calls in sky */
+.frames { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.frame { background: var(--sky); border-radius: 16px; padding: 8px 16px; font-size: var(--size-label); }
 .frame .signature { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.frame .vars { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; }
-.frame.top { border-left-color: var(--amber); color: var(--ink); background: var(--panel); }
-.frame.top .signature { color: var(--amber); }
-.var.new { color: var(--green); }
+.frame .vars { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 2px; }
+.frame.top { background: var(--peach); }
+.frame.top .signature { font-weight: 500; }
+.var.new { background: var(--mint); border-radius: 999px; padding: 0 8px; margin: 0 -8px; }
 
 /* ---- right side: the drawing ---- */
 
-.stage { position: sticky; top: 24px; align-self: start; height: calc(100vh - 48px); min-height: 480px; display: flex; flex-direction: column; min-width: 0; }
+.stage { position: sticky; top: 12px; align-self: start; height: calc(100vh - 24px); min-height: 480px; display: flex; flex-direction: column; min-width: 0; padding: 16px; }
 .stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
 /* the call tree above the ground */
-.edge { fill: none; stroke: var(--muted); stroke-linecap: round; opacity: 0; transition: opacity .3s, stroke .25s; }
-.edge.shown { opacity: 0.45; }
-.edge.live { stroke: var(--ink); opacity: 1; }
-.trunk { stroke: var(--ink); }
-.call { opacity: 0; transition: opacity .3s; }
+.edge { fill: none; stroke: var(--plum); stroke-linecap: round; opacity: 0; transition: opacity var(--quick); }
+.edge.shown { opacity: 0.3; }
+.edge.live { opacity: 1; }
+.call { opacity: 0; transition: opacity var(--quick); }
 .call.shown { opacity: 1; }
-.call circle { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; transition: fill .25s, stroke .25s; }
-.call .val { fill: var(--muted); font: 500 12px 'Geist Mono', monospace; text-anchor: middle; dominant-baseline: central; transition: fill .25s; }
-.call.live circle { stroke: var(--ink); }
-.call.live .val { fill: var(--ink); }
-.call.active circle { fill: var(--amber); stroke: var(--amber); }
-.call.active .val { fill: var(--bg); }
-.call .ret { fill: var(--green); font: 12px 'Geist Mono', monospace; dominant-baseline: central; opacity: 0; transition: opacity .3s; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.call circle { fill: var(--cream); stroke: var(--plum); stroke-width: 1.5; transition: fill var(--quick); }
+.call .val { fill: var(--plum); font: 500 var(--size-label) var(--mono); text-anchor: middle; dominant-baseline: central; }
+.call.returned circle { fill: var(--mint); }
+.call.live circle { fill: var(--sky); }
+.call.active circle { fill: var(--peach); }
+.call .ret { fill: var(--plum); font: var(--size-label) var(--mono); dominant-baseline: central; opacity: 0; transition: opacity var(--quick); paint-order: stroke; stroke: var(--cream); stroke-width: 5px; stroke-linejoin: round; }
 .call.returned .ret { opacity: 1; }
-.token rect { fill: var(--green); }
-.token text { fill: var(--bg); font: 500 12px 'Geist Mono', monospace; text-anchor: middle; dominant-baseline: central; }
-.ground-line { stroke: var(--muted); stroke-width: 1; }
-.ground { fill: var(--muted); font: 13px 'Geist Mono', monospace; letter-spacing: 0.04em; }
+.token rect { fill: var(--mint); stroke: var(--plum); stroke-width: 1.5; }
+.token text { fill: var(--plum); font: 500 var(--size-label) var(--mono); text-anchor: middle; dominant-baseline: central; }
+.ground-line { stroke: var(--plum); stroke-width: 1.5; }
+.ground { fill: var(--muted); font: var(--size-label) var(--mono); }
 
-/* the input under the ground */
-.soil-label { fill: var(--dim); font: 12px 'Geist Mono', monospace; letter-spacing: 0.08em; }
-.in-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; opacity: 0.6; }
-.taproot { stroke-dasharray: 3 5; opacity: 0.45; }
-.in-node circle { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; transition: fill .25s, stroke .25s; }
-.in-node .val { fill: var(--ink); font: 500 12px 'Geist Mono', monospace; text-anchor: middle; dominant-baseline: central; transition: fill .25s; }
-.in-node .tag { fill: var(--amber); font: 11px 'Geist Mono', monospace; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
-.in-node.held circle { stroke: var(--amber); }
-.in-node.here circle { fill: var(--amber); stroke: var(--amber); }
-.in-node.here .val { fill: var(--bg); }
-.box rect { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; transition: stroke .2s; }
-.box .val { fill: var(--ink); font: 500 13px 'Geist Mono', monospace; text-anchor: middle; dominant-baseline: central; transition: fill .2s; }
-.box .index { fill: var(--dim); font: 10px 'Geist Mono', monospace; text-anchor: middle; }
-.box.pointed rect { stroke: var(--ink); }
-.box.new .val { fill: var(--green); }
-.pointer { transition: transform .35s ease, opacity .2s; }
-.pointer path { fill: var(--amber); }
-.pointer text { fill: var(--amber); font: 12px 'Geist Mono', monospace; text-anchor: middle; }
+/* the input under the ground, in lavender; it turns sky or peach while a call holds it */
+.soil-label { fill: var(--muted); font: var(--size-label) var(--mono); }
+.in-edge { fill: none; stroke: var(--plum); stroke-width: 1.5; }
+.taproot { stroke-dasharray: 3 5; opacity: 0.4; }
+.in-node circle { fill: var(--lavender); stroke: var(--plum); stroke-width: 1.5; transition: fill var(--quick); }
+.in-node .val { fill: var(--plum); font: 500 var(--size-label) var(--mono); text-anchor: middle; dominant-baseline: central; }
+.in-node .tag { fill: var(--plum); font: var(--size-label) var(--mono); paint-order: stroke; stroke: var(--cream); stroke-width: 4px; stroke-linejoin: round; }
+.in-node.held circle { fill: var(--sky); }
+.in-node.here circle { fill: var(--peach); }
+.box rect { fill: var(--lavender); stroke: var(--lavender); stroke-width: 2; transition: fill var(--quick), stroke var(--quick); }
+.box .val { fill: var(--plum); font: 500 var(--size-text) var(--mono); text-anchor: middle; dominant-baseline: central; }
+.box .index { fill: var(--muted); font: var(--size-label) var(--mono); text-anchor: middle; }
+.box.new rect { fill: var(--mint); stroke: var(--mint); }
+.box.pointed rect { stroke: var(--plum); }
+.pointer { transition: transform var(--move) ease, opacity var(--quick); }
+.pointer path { fill: var(--peach); stroke: var(--plum); stroke-width: 1.5; stroke-linejoin: round; }
+.pointer text { fill: var(--plum); font: var(--size-label) var(--mono); text-anchor: middle; }
 
 /* phones and narrow windows: the title, then the drawing, then everything else */
 @media (max-width: 960px) {
-  body { padding: 28px 16px 32px; gap: 24px; }
-  header h1 { font-size: 44px; }
-  header p { font-size: 20px; }
-  main { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 16px; }
   .side { display: contents; }
   header { order: -2; }
   .stage { order: -1; position: static; height: 62vh; min-height: 340px; }

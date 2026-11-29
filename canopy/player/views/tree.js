@@ -68,8 +68,8 @@ function treeView(band, top, isFirst) {
       shape.from = { x: shape.x, y: shape.y };
       shape.to = place;
 
-      // Write the names of the locals holding this node. It turns amber
-      // when the running call was given it as an argument.
+      // Write the names of the locals holding this node. It turns sky while a
+      // waiting call holds it, and peach when the running call was given it.
       const holders = Object.keys(focus).filter(local => focus[local] === key);
       shape.tag.textContent = holders.join(' ');
       shape.g.classList.toggle('held', holders.length > 0);
@@ -95,7 +95,7 @@ function treeView(band, top, isFirst) {
     // Slide each node from where it was to its new place.
     const start = performance.now();
     const tick = now => {
-      const t = Math.min(1, (now - start) / 480);
+      const t = Math.min(1, (now - start) / 450);
       const e = ease(t);
       moving.forEach(shape => {
         shape.x = shape.from.x + (shape.to.x - shape.from.x) * e;
