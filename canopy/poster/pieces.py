@@ -7,7 +7,10 @@ from datetime import date
 from html import escape
 
 from canopy.poster.leaves import SYMBOLS, count, label
-from canopy.poster.style import BG, INK, LABEL_SIZE, LAVENDER, MUTED, PAD, PEACH, W
+from canopy.poster.style import BG, INK, LABEL_SIZE, LAVENDER, LEAF_SIZE, MINT, MUTED, PAD, PEACH, W
+
+CAPTION_GAP = 36  # from one caption line to the next
+WORD_GAP = 14     # from the tip of a twig to its word
 
 # These get a small ring and a word where they sit on the tree.
 JOINTS = {
@@ -18,82 +21,131 @@ JOINTS = {
     ast.If: "if",
 }
 
+# The rings that mean something get the player's colour; the rest stay cream.
+RING_FILLS = {
+    ast.arguments: LAVENDER,
+    ast.Return: MINT,
+}
 
-def title(name, summary):
-    """The function's name, with the first line of its docstring under it.
+
+def title(name, caption):
+    """The function's name, with its caption under it, one text per line.
     *Words in stars* are set in italics."""
-    caption = re.sub(r"\*([^*\s][^*]*?)\*", r'<tspan font-style="italic">\1</tspan>', escape(summary))
-    return [
-        f'<text class="title" x="{PAD}" y="170">{escape(name)}</text>',
-        f'<text class="doc" x="{PAD}" y="218">{caption}</text>',
-    ]
-
-
-def width(node):
-    """How thick the branch up to a node is. It grows with the square root of
-    the leaves above it, like branches on a real tree."""
-    return round(2 * math.sqrt(count(node)), 1)
-
-
-def branches(tree, at):
-    """The trunk, then an S-curve from each node to each of its children."""
-    parts = []
-    for node in at:
-        for child in ast.iter_child_nodes(node):
-            if child not in at:
-                continue
-            if node is tree:
-                parts.append(trunk(at[node], at[child], width(child), widest(child, at)))
-                continue
-            x1, y1 = at[node]
-            x2, y2 = at[child]
-            mid = (y1 + y2) / 2
-            parts.append(f'<path d="M {x1} {y1} C {x1} {mid}, {x2} {mid}, {x2} {y2}" fill="none" stroke="{INK}" stroke-width="{width(child)}" stroke-linecap="round"/>')
+    parts = [f'<text class="title" x="{PAD}" y="170">{escape(name)}</text>']
+    for i, line in enumerate(caption):
+        line = re.sub(r"\*([^*\s][^*]*?)\*", r'<tspan font-style="italic">\1</tspan>', escape(line))
+        parts.append(f'<text class="doc" x="{PAD}" y="{218 + i * CAPTION_GAP}">{line}</text>')
     return parts
 
 
-def widest(node, at):
-    """The width of the thickest branch growing out of a node."""
-    sizes = [width(child) for child in ast.iter_child_nodes(node) if child in at]
-    return max(sizes, default=width(node))
+def branches(tree, at, twig):
+    """Every branch, from the trunk up to each leaf. Every leaf's twig is the
+    same width, and a branch is as wide as all the twigs it holds up. At a
+    fork the children leave side by side and share out the parent's width,
+    so the wood flows from the trunk to the leaves without a step."""
+    func = next(child for child in ast.iter_child_nodes(tree) if child in at)
+    parts = [trunk(at[tree], at[func], count(func) * twig)]
+    fork(func, at, twig, parts)
+    return parts
 
 
-def trunk(ground, top, bottom_width, top_width):
-    """The trunk, flat on the ground. It narrows as it rises, so at the top it's
-    as wide as the thickest branch it holds, and they join without a step."""
-    x1, y1 = ground
-    x2, y2 = top
-    left_bottom, right_bottom = round(x1 - bottom_width / 2, 1), round(x1 + bottom_width / 2, 1)
-    left_top, right_top = round(x2 - top_width / 2, 1), round(x2 + top_width / 2, 1)
-    return f'<path d="M {left_bottom} {y1} L {left_top} {y2} L {right_top} {y2} L {right_bottom} {y1} Z" fill="{INK}"/>'
+def trunk(ground, top, width):
+    """The trunk: straight up from the ground, flaring out at the foot so it
+    stands planted, like a real tree's roots spreading into the soil."""
+    x, ground_y = ground
+    top_y = top[1]
+    half, foot = width / 2, width * 0.8
+    flare_y = ground_y - min(70, (ground_y - top_y) / 2)
+    return (f'<path d="M {x - half:.1f} {top_y} L {x - half:.1f} {flare_y:.1f} '
+            f'Q {x - half:.1f} {ground_y} {x - foot:.1f} {ground_y} '
+            f'L {x + foot:.1f} {ground_y} Q {x + half:.1f} {ground_y} {x + half:.1f} {flare_y:.1f} '
+            f'L {x + half:.1f} {top_y} Z" fill="{INK}"/>')
 
 
-def joints(at):
-    """A small ring and a word on each args, return, for, while and if."""
+def fork(node, at, twig, parts):
+    """The branches out of one node, left to right, then theirs."""
+    x, y = at[node]
+    children = [child for child in ast.iter_child_nodes(node) if child in at]
+    children.sort(key=lambda child: at[child][0])
+    left = x - count(node) * twig / 2
+    for child in children:
+        width = count(child) * twig
+        parts.append(ribbon((left + width / 2, y), at[child], width))
+        left += width
+        fork(child, at, twig, parts)
+
+
+def ribbon(start, end, width, steps=32):
+    """One branch as a filled shape: an S-curve from start to end, the same
+    width all the way. It walks along the curve and steps out to each side."""
+    (x1, y1), (x2, y2) = start, end
+    left, right = [], []
+    for i in range(steps + 1):
+        t = i / steps
+        # Up the curve: straight up at both ends, leaning across in the middle.
+        x = x1 + (x2 - x1) * (3 * t * t - 2 * t * t * t)
+        y = y1 + (y2 - y1) * t
+        # Which way the curve heads here, turned sideways and made half the width long.
+        dx, dy = (x2 - x1) * 6 * t * (1 - t), y2 - y1
+        size = math.hypot(dx, dy) or 1
+        side_x, side_y = -dy / size * width / 2, dx / size * width / 2
+        left.append(f"{x + side_x:.1f} {y + side_y:.1f}")
+        right.append(f"{x - side_x:.1f} {y - side_y:.1f}")
+    points = " L ".join(left + right[::-1])
+    return f'<path d="M {points} Z" fill="{INK}" stroke="{INK}" stroke-width="1"/>'
+
+
+def joints(at, twig):
+    """A small ring and a word on each args, return, for, while and if.
+    The word sits just right of the branch, out on the paper."""
     parts = []
     for node in at:
         if type(node) in JOINTS:
             jx, jy = at[node]
-            parts.append(f'<circle cx="{jx}" cy="{jy}" r="4" fill="{BG}" stroke="{INK}" stroke-width="1.5"/>')
-            parts.append(f'<text class="joint" x="{jx + 12}" y="{jy}">{JOINTS[type(node)]}</text>')
+            fill = RING_FILLS.get(type(node), BG)
+            parts.append(f'<circle cx="{jx}" cy="{jy}" r="6" fill="{fill}" stroke="{INK}" stroke-width="1.5"/>')
+            word_x = jx + count(node) * twig / 2 + 10
+            parts.append(f'<text class="joint" x="{word_x:.1f}" y="{jy}">{JOINTS[type(node)]}</text>')
     return parts
 
 
-def words(leaves, at, itself):
+def words(leaves, at, itself, returned, gap):
     """Each leaf's word, standing upright along the top. Operators are muted
-    and every other word is plum. A peach dot sits under a call to itself,
-    and a lavender dot under each input."""
+    and every other word is plum. A word that means something sits on a
+    pastel pill at the tip of its twig: peach for a call to itself, lavender
+    for an input, and mint for what the function returns. When the words
+    stand close together, the pills get thinner so they never touch."""
+    wide = min(LEAF_SIZE + 8, gap - 4)
     parts = []
     for leaf in leaves:
         lx, ly = at[leaf]
-        if leaf in itself:
-            parts.append(dot(lx, ly, PEACH))
-        elif isinstance(leaf, ast.arg):
-            parts.append(dot(lx, ly, LAVENDER))
+        word = label(leaf)
+        fill = pill_colour(leaf, itself, returned)
+        if fill:
+            parts.append(pill(lx, ly, word, fill, wide))
         colour = MUTED if type(leaf) in SYMBOLS else INK
-        ly -= 16
-        parts.append(f'<text class="leaf" x="{lx}" y="{ly}" fill="{colour}" transform="rotate(-90 {lx} {ly})">{escape(label(leaf))}</text>')
+        ly -= WORD_GAP
+        parts.append(f'<text class="leaf" x="{lx}" y="{ly}" fill="{colour}" transform="rotate(-90 {lx} {ly})">{escape(word)}</text>')
     return parts
+
+
+def pill_colour(leaf, itself, returned):
+    """The pastel a leaf's word sits on, or None for a plain word."""
+    if leaf in itself:
+        return PEACH
+    if isinstance(leaf, ast.arg):
+        return LAVENDER
+    if leaf in returned and type(leaf) not in SYMBOLS:
+        return MINT
+    return None
+
+
+def pill(x, y, word, colour, wide):
+    """A pastel pill standing on the tip of a twig, long enough for its word.
+    A Geist Mono letter is 0.6 of the font size wide."""
+    tall = WORD_GAP + len(word) * LEAF_SIZE * 0.6 + 12
+    return (f'<rect x="{x - wide / 2:.1f}" y="{y - tall:.1f}" width="{wide}" height="{tall:.1f}" '
+            f'rx="{wide / 2}" fill="{colour}" stroke="{INK}" stroke-width="1.5"/>')
 
 
 def dot(x, y, colour):
@@ -101,10 +153,12 @@ def dot(x, y, colour):
     return f'<circle cx="{x}" cy="{y}" r="6" fill="{colour}" stroke="{INK}" stroke-width="1.5"/>'
 
 
-def ground(y, number, leaves, itself):
-    """The ground line, with the problem number and today's date under it,
-    and on the right a key for the dots on the leaves."""
-    where = f"LeetCode {number} · {date.today()}"
+def ground(y, number, leaves, itself, returned):
+    """The ground line, with where the code is from and today's date under it,
+    and on the right a key for the colours on the leaves. A number is a LeetCode
+    problem; any other name, like shlex.quote, is written as it is."""
+    source = f"LeetCode {number}" if number.isdigit() else number
+    where = f"{source} · {date.today()}"
     parts = [
         f'<line x1="{PAD}" y1="{y}" x2="{W - PAD}" y2="{y}" stroke="{INK}" stroke-width="1.5"/>',
         f'<text class="ground" x="{PAD}" y="{y + 50}">{escape(where)}</text>',
@@ -112,6 +166,8 @@ def ground(y, number, leaves, itself):
     key = []
     if any(isinstance(leaf, ast.arg) for leaf in leaves):
         key.append((LAVENDER, "input"))
+    if returned:
+        key.append((MINT, "returns"))
     if itself:
         key.append((PEACH, "calls itself"))
 

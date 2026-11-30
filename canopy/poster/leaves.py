@@ -92,7 +92,7 @@ def count(node):
 
 
 def calls_to_itself(func):
-    """The places where the function calls itself. Each gets a peach dot."""
+    """The places where the function calls itself. Each sits on peach."""
     found = []
     for node in ast.walk(func):
         if isinstance(node, ast.Call):
@@ -102,3 +102,12 @@ def calls_to_itself(func):
             if isinstance(f, ast.Attribute) and f.attr == func.name:
                 found.append(f)
     return found
+
+
+def returned(func):
+    """Everything inside a return: what the function hands back. It sits on mint."""
+    inside = []
+    for node in ast.walk(func):
+        if isinstance(node, ast.Return):
+            inside += ast.walk(node)
+    return inside

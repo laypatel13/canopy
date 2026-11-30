@@ -22,7 +22,7 @@ Each colour has one job.
 | butter   | `#fce997` | the line of code running now                     |
 
 **The one rule:** text is plum or muted, on cream or on a pastel. Pastels are
-only ever fills: circles, highlights, buttons and dots. Pastel text is too
+only ever fills: circles, pills, highlights, buttons and dots. Pastel text is too
 faint to read, so it's never used.
 
 ## Type
@@ -41,6 +41,16 @@ and everything else.
 
 - Cards have 16px round corners. Buttons, chips and dots are fully round.
 - Space comes in four steps: 8, 12, 16 and 24. The gap between cards is 12.
+
+## Poster
+
+- Branches are plum wood. Every leaf's twig is the same width, and a branch is
+  as wide as all the twigs it holds up, so the trunk is every word together.
+- A word that means something sits on a pill in the player's colours: lavender
+  for an input, mint for what's returned, peach for a call to itself. The
+  `args` and `return` rings take the same fills.
+- Sky and butter stay off the poster. They're about time, waiting and running
+  now, and a poster is one still moment.
 
 ## Motion
 
