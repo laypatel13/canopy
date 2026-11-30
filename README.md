@@ -20,13 +20,19 @@ cd canopy
 pip install -e .
 ```
 
-Then save a LeetCode solution as `104.py` and run:
+Then copy a LeetCode solution and run:
 
 ```bash
-canopy 104.py "root = [3,9,20,null,null,15,7]"
+canopy 104 "root = [3,9,20,null,null,15,7]"
 ```
 
-Open `104.html` and press Play. You also get `104.svg`, a [poster](posters/max-depth.png) of the code. Leave out the input and you only get the poster.
+It makes a `leetcode-104` folder with your code in it, opens the run, and you press Play.
+
+Want a [poster](posters/max-depth.png) of the code instead? Add `-p` in place of the input:
+
+```bash
+canopy 104 -p
+```
 
 ## Reading it
 

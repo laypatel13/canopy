@@ -1,50 +1,81 @@
-"""The canopy command.
+"""The canopy command. Copy your solution, then run one of these:
 
-    canopy 104.py "root = [3,9,20,null,null,15,7]"
+    canopy 104 "root = [3,9,20,null,null,15,7]"    the run you can play
+    canopy 104 -p                                   a poster of the code
 
-writes 104.svg, the poster, and 104.html, the run you can play.
-Leave out the input to draw only the poster.
+Both make a folder called leetcode-104 where you run them, save your code
+in it as 104.py, and open what they drew. If what you copied isn't that solution,
+canopy uses the 104.py already in the folder, so a re-run never loses it.
 """
 
 import ast
 import sys
+import webbrowser
 from pathlib import Path
 
 from canopy import page, poster, trace
+from canopy.clipboard import paste
 from canopy.inputs import prepare
 
-USAGE = 'usage: canopy 104.py "root = [3,9,20,null,null,15,7]"'
+USAGE = """usage:
+  canopy 104 "root = [3,9,20,null,null,15,7]"    the run you can play
+  canopy 104 -p                                   a poster of the code"""
 
 
-def find_function(tree):
-    """The first function in the file: the one LeetCode asks you to write."""
+def find_function(code):
+    """The first function in the code: the one LeetCode asks you to write."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return None
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef):
             return node
 
 
+def read_code(saved):
+    """What you copied, unless it isn't the solution saved in the folder.
+    Copying 112's code never overwrites 104's: their functions have other names."""
+    copied = paste()
+    new = find_function(copied)
+    old = find_function(saved.read_text(encoding="utf-8")) if saved.exists() else None
+
+    if new and (old is None or new.name == old.name):
+        saved.write_text(copied, encoding="utf-8")
+    elif old:
+        print(f"What you copied isn't {old.name}, so canopy used the saved {saved}.")
+    else:
+        sys.exit("Copy your solution first: there's no Python function on the clipboard.")
+    return saved.read_text(encoding="utf-8")
+
+
 def main():
-    if len(sys.argv) not in (2, 3):
+    args = sys.argv[1:]
+    wants_poster = "-p" in args
+    if wants_poster:
+        args.remove("-p")
+    if len(args) != (1 if wants_poster else 2):
         sys.exit(USAGE)
 
-    path = Path(sys.argv[1])
-    number = path.stem
-    code = path.read_text(encoding="utf-8")
-    func = find_function(ast.parse(code))
+    name = args[0]
+    folder = Path(f"leetcode-{name}" if name.isdigit() else name)
+    folder.mkdir(exist_ok=True)
+    code = read_code(folder / f"{name}.py")
+    func = find_function(code)
 
     doc = ast.get_docstring(func)
     summary = doc.splitlines()[0] if doc else ""
 
-    svg = poster.draw(func, number, summary)
-    path.with_suffix(".svg").write_text(svg, encoding="utf-8")
-
-    if len(sys.argv) == 3:
-        given = sys.argv[2]
+    if wants_poster:
+        out = folder / f"{name}.svg"
+        out.write_text(poster.draw(func, name, summary), encoding="utf-8")
+    else:
+        given = args[1]
         inputs = prepare(func, given)
         steps, calls, answer = trace.run(code, func, inputs)
         run = {
             "name": func.name,
-            "number": number,
+            "number": name,
             "given": given,
             "summary": summary,
             "code": code,
@@ -52,7 +83,11 @@ def main():
             "calls": calls,
             "answer": answer,
         }
-        path.with_suffix(".html").write_text(page.build(run), encoding="utf-8")
+        out = folder / f"{name}.html"
+        out.write_text(page.build(run), encoding="utf-8")
+
+    print(f"Drew {out}")
+    webbrowser.open(out.resolve().as_uri())
 
 
 if __name__ == "__main__":
