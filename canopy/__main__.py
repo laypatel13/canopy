@@ -57,7 +57,8 @@ def main():
     if len(args) != (1 if wants_poster else 2):
         sys.exit(USAGE)
 
-    name = args[0]
+    # Tab can turn 102 into 102.py. Both mean the same problem.
+    name = args[0].removesuffix(".py")
     folder = Path(f"leetcode-{name}" if name.isdigit() else name)
     folder.mkdir(exist_ok=True)
     code = read_code(folder / f"{name}.py")
