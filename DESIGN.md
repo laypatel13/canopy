@@ -15,9 +15,9 @@ Each colour has one job.
 | line     | `#e8e1d0` | borders and quiet lines                          |
 | plum     | `#2b2130` | all text, branches and outlines                  |
 | muted    | `#6f6473` | quiet text: labels, line numbers, operators      |
-| peach    | `#fb9d6b` | running now, calls itself, the Play button       |
-| sky      | `#b0dafc` | waiting on the call stack                        |
-| mint     | `#b0efbc` | returned                                         |
+| peach    | `#fb9d6b` | running now, calls itself, the Play button, and what just left your stack or queue |
+| sky      | `#b0dafc` | waiting: on the call stack, or in your own stack or queue |
+| mint     | `#b0efbc` | returned, or just changed                        |
 | lavender | `#cfa2f6` | your input                                       |
 | butter   | `#fce997` | the line of code running now                     |
 

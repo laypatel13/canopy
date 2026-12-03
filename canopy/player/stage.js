@@ -7,7 +7,8 @@ const GAP_X = Math.min(86, 2000 / Math.max(maxX, 1));    // space between leaves
 const GAP_Y = 100;                                        // space between levels
 const RADIUS = Math.max(7, Math.min(17, GAP_X * 0.36));   // size of a call's circle
 
-// What the inputs look like at every step (only trees and lists are drawn).
+// What the inputs look like at every step (only trees and lists are drawn,
+// and a string is drawn as a list of its letters).
 const pictures = steps.map(step => step.picture || {});
 
 function treeDepth(node) {
@@ -30,6 +31,39 @@ const bands = Object.keys(pictures[0]).map(name => {
     height: Math.max(...pictures.map(p => treeDepth(p[name]))) * 66,
     width: Math.max(...pictures.map(p => treeSize(p[name]))) * 64,
   };
+});
+
+// The items in your stack or queue called name at step s. While another call
+// is running, it isn't in that call's locals, so keep what it held last.
+function itemsAt(name, s) {
+  for (let k = s; k >= 0; k--) {
+    const held = steps[k].containers && steps[k].containers[name];
+    if (held) return held.items;
+  }
+  return [];
+}
+
+// Your own stacks and queues get a band each, under the inputs. A stack is
+// as tall as its highest pile, and a queue as wide as its longest line.
+const containers = new Map();
+steps.forEach(step => {
+  for (const [name, held] of Object.entries(step.containers || {})) {
+    const seen = containers.get(name) || { name, kind: held.kind, most: 0, longest: 0 };
+    seen.most = Math.max(seen.most, held.items.length);
+    held.items.forEach(item => { seen.longest = Math.max(seen.longest, item.length); });
+    containers.set(name, seen);
+  }
+});
+containers.forEach(band => {
+  if (band.kind === 'pile') {
+    band.height = band.most * 36 + 40;
+    band.width = 200;
+  } else {
+    band.chip = Math.max(56, band.longest * 9 + 28);
+    band.height = 60;
+    band.width = band.most * (band.chip + 8) + 120;
+  }
+  bands.push(band);
 });
 
 // The whole drawing: wide enough for the call tree and the widest band.

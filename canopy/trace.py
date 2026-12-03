@@ -2,6 +2,8 @@
 
 import sys
 from typing import List, Optional
+from collections import deque
+import ast
 
 from canopy.inputs import TreeNode
 
@@ -10,8 +12,32 @@ def show(value):
     """How a value is written on the page."""
     if isinstance(value, TreeNode):
         return f"node {value.val}"
+    if isinstance(value, deque):
+        return "deque([" + ", ".join(show(v) for v in value) + "])"
+    if isinstance(value, list):
+        return "[" + ", ".join(show(v) for v in value) + "]"
     return repr(value)
 
+def label(value):
+    """How one item in a pile or line is written: letters as they are, the rest like show()."""
+    if isinstance(value, str):
+        return value
+    return show(value)
+
+def kinds(func):
+    """Which locals are piles and which are lines, from how the code takes things out.
+    x.pop() takes from the end, so x is a pile.
+    x.popleft() or x.pop(0) takes from the front, so x is a line."""
+    found = {}
+    for node in ast.walk(func):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+            name = node.func.value.id
+            call = ast.unparse(node)
+            if call in (f"{name}.popleft()", f"{name}.pop(0)"):
+                found[name] = "line"
+            elif call == f"{name}.pop()":
+                found[name] = "pile"
+    return found
 
 def snap(node):
     """Copy a tree as nested dicts, so the page can redraw it at this step."""
@@ -28,6 +54,8 @@ def picture(inputs):
             out[name] = snap(value)
         elif isinstance(value, list):
             out[name] = [show(v) for v in value]
+        elif isinstance(value, str):
+            out[name] = list(value)
     return out
 
 
@@ -46,6 +74,7 @@ def run(code, func, inputs):
     steps = []
     calls = []
     stack = []  # the calls running right now, newest last
+    kind_of = kinds(func)  # which locals are piles and lines, like {"q": "line"}
 
     def tracer(frame, event, arg):
         # Follow only the solution's own functions, not Python's or list comprehensions.
@@ -74,6 +103,12 @@ def run(code, func, inputs):
             if isinstance(value, TreeNode):
                 focus[name] = value.key
 
+        containers = {}  # what each pile and line holds right now
+        for name, kind in kind_of.items():
+            if name in frame.f_locals:
+                items = [label(v) for v in frame.f_locals[name]]
+                containers[name] = {"kind": kind, "items": items}
+
         steps.append({
             "event": event,
             "line": frame.f_lineno,
@@ -81,6 +116,7 @@ def run(code, func, inputs):
             "locals": seen,
             "picture": picture(inputs),
             "focus": focus,
+            "containers": containers,
         })
 
         if event == "return":

@@ -139,6 +139,15 @@ input[type=range] { width: 100%; accent-color: var(--peach); }
 .pointer path { fill: var(--peach); stroke: var(--plum); stroke-width: 1.5; stroke-linejoin: round; }
 .pointer text { fill: var(--plum); font: var(--size-label) var(--mono); text-anchor: middle; }
 
+/* your own stacks and queues: waiting in sky, just joined in mint, just left in peach */
+.plate, .chip { transition: transform var(--move) ease, opacity var(--move) ease; }
+.plate rect, .chip rect { fill: var(--sky); stroke: var(--plum); stroke-width: 1.5; }
+.plate.new rect, .chip.new rect { fill: var(--mint); }
+.plate.gone rect, .chip.gone rect { fill: var(--peach); }
+.plate .val, .chip .val { fill: var(--plum); font: 500 var(--size-text) var(--mono); text-anchor: middle; dominant-baseline: central; }
+.pile-floor { stroke: var(--plum); stroke-width: 1.5; }
+.end-label { fill: var(--muted); font: var(--size-label) var(--mono); dominant-baseline: central; }
+
 /* phones and narrow windows: the title, then the drawing, then everything else */
 @media (max-width: 960px) {
   main { grid-template-columns: minmax(0, 1fr); }
