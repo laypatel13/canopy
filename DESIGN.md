@@ -59,6 +59,9 @@ and everything else.
   the ground. The trunk is never wider than a call's circle.
 - Code that never calls itself has one call, so there's no call tree to show.
   The ground line moves to the top and the inputs hang from it.
+- A tree input has no name written over it, since a lone word under the
+  ground reads like a label for the roots. The locals holding its nodes are
+  written beside them. Lists, stacks and queues keep their names.
 - In code with your own stack or queue, a tree node is sky while it waits in
   one and peach once a local takes it out.
 

@@ -15,10 +15,12 @@ function bandName(text, top) {
   add('text', { x: 40, y: top + 4, class: 'soil-label' }).textContent = text;
 }
 
-// Draw each band: its name, then its view.
+// Draw each band: its name, then its view. A tree gets no name: a lone word
+// under the ground reads like a label on the tree's roots, and the locals
+// holding its nodes are already written beside them.
 let bandTop = soilTop;
 const soil = bands.map((band, n) => {
-  bandName(band.name, bandTop);
+  if (band.kind !== 'tree') bandName(band.name, bandTop);
   const isFirst = n === 0;
   const drawn = views[band.kind](band, bandTop, isFirst);
   bandTop += band.height + 30;
