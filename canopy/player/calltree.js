@@ -1,24 +1,63 @@
-// The call tree above the ground: a circle for each call, branches between
-// them, and the mint value that flies home when a call returns.
+// The call tree above the ground: a circle for each call, wooden branches
+// between them, and the mint value that flies home when a call returns.
 
-// Branches get thicker with the square root of the leaves above them, like the poster.
-function thickness(i) {
-  return (2 * Math.sqrt(leafCount[i])).toFixed(1);
+// The wood is the poster's: every leaf call's twig is the same width, and a
+// branch is as wide as all the twigs it holds up. The trunk is never wider
+// than a circle, so the first call still sits on top of it.
+const TWIG = Math.min(5, (RADIUS * 1.6) / leafCount[0]);
+
+// The trunk: straight down from the first call, flaring out at the foot so it
+// stands planted in the ground.
+function trunk() {
+  const x = callX(0), top = callY(0), ground = groundY;
+  const half = (leafCount[0] * TWIG) / 2, foot = half * 1.6;
+  const flare = ground - Math.min(70, (ground - top) / 2);
+  return `M ${x - half} ${top} L ${x - half} ${flare} Q ${x - half} ${ground} ${x - foot} ${ground} ` +
+    `L ${x + foot} ${ground} Q ${x + half} ${ground} ${x + half} ${flare} L ${x + half} ${top} Z`;
 }
 
-// The trunk, from the first call down to the ground.
-add('line', {
-  x1: callX(0), y1: callY(0), x2: callX(0), y2: groundY,
-  class: 'edge trunk shown live', 'stroke-width': thickness(0), 'stroke-linecap': 'butt',
-});
+// A point t of the way up a branch: an S-curve, straight up at both ends and
+// leaning across in the middle, with which way it heads there.
+function along(start, end, t) {
+  return {
+    x: start.x + (end.x - start.x) * (3 * t * t - 2 * t * t * t),
+    y: start.y + (end.y - start.y) * t,
+    dx: (end.x - start.x) * 6 * t * (1 - t),
+    dy: end.y - start.y,
+  };
+}
 
-// A branch from each call's parent up to the call.
+// One branch as a filled shape, the same width all the way: walk up the
+// curve and step out to each side.
+function ribbon(start, end, width) {
+  const left = [];
+  const right = [];
+  for (let n = 0; n <= 32; n++) {
+    const p = along(start, end, n / 32);
+    const size = Math.hypot(p.dx, p.dy) || 1;
+    const sideX = (-p.dy / size) * width / 2;
+    const sideY = (p.dx / size) * width / 2;
+    left.push(`${(p.x + sideX).toFixed(1)} ${(p.y + sideY).toFixed(1)}`);
+    right.push(`${(p.x - sideX).toFixed(1)} ${(p.y - sideY).toFixed(1)}`);
+  }
+  return `M ${left.concat(right.reverse()).join(' L ')} Z`;
+}
+
+if (!oneCall) add('path', { d: trunk(), class: 'edge wood trunk shown live' });
+
+// The branches out of each call leave side by side, left to right, and share
+// out its width, so the wood flows from the trunk up to the leaves.
 const branches = [];
-calls.forEach((call, i) => {
-  if (call.parent === null) return;
-  const from = { x: callX(call.parent), y: callY(call.parent) };
-  const to = { x: callX(i), y: callY(i) };
-  branches[i] = add('path', { d: curve(from, to), class: 'edge', 'stroke-width': thickness(i) });
+const starts = [];   // where each call's branch leaves its parent
+calls.forEach((call, parent) => {
+  const kids = [...children[parent]].sort((a, b) => calls[a].x - calls[b].x);
+  let left = callX(parent) - (leafCount[parent] * TWIG) / 2;
+  kids.forEach(i => {
+    const width = leafCount[i] * TWIG;
+    starts[i] = { x: left + width / 2, y: callY(parent) };
+    branches[i] = add('path', { d: ribbon(starts[i], { x: callX(i), y: callY(i) }, width), class: 'edge wood' });
+    left += width;
+  });
 });
 
 // A circle for each call, with its arguments inside and what it returned beside it.
@@ -42,13 +81,15 @@ calls.forEach((call, i) => {
   ret.textContent = clip(short(call.returned), 12);
   circles[i] = g;
 });
+if (oneCall) circles[0].style.display = 'none';
 
 // The ground line, with the input on the left and the answer on the right.
 add('line', { x1: 40, y1: groundY, x2: W - 40, y2: groundY, class: 'ground-line' });
 const given = add('text', { x: 40, y: H - 26, class: 'ground' });
 given.textContent = clip(`LeetCode ${run.number} · ${run.given}`, Math.floor((W - 80) / 9) - 24);
 const answer = add('text', { x: W - 40, y: H - 26, class: 'ground', 'text-anchor': 'end' });
-answer.textContent = `${calls.length} call${calls.length > 1 ? 's' : ''} · answer ${run.answer}`;
+const callCount = oneCall ? '' : `${calls.length} call${calls.length > 1 ? 's' : ''} · `;
+answer.textContent = `${callCount}answer ${run.answer}`;
 
 // The returned value, flying down the branch from a call to the call that made it.
 const token = add('g', { class: 'token', opacity: 0 });
@@ -58,8 +99,7 @@ let flyFrame = 0;
 
 function fly(i) {
   if (calls[i].parent === null || reduceMotion) return;
-  const branch = branches[i];
-  const length = branch.getTotalLength();
+  const end = { x: callX(i), y: callY(i) };
 
   tokenText.textContent = clip(short(calls[i].returned), 12);
   const width = Math.max(22, tokenText.getComputedTextLength() + 14);
@@ -67,11 +107,11 @@ function fly(i) {
   tokenBox.setAttribute('x', -width / 2);
 
   cancelAnimationFrame(flyFrame);
-  const start = performance.now();
+  const begin = performance.now();
   const tick = now => {
-    const t = Math.min(1, (now - start) / 650);
-    // The branch is drawn from parent to child, so walk it backwards.
-    const point = branch.getPointAtLength(length * (1 - ease(t)));
+    const t = Math.min(1, (now - begin) / 650);
+    // Down the middle of the branch, from the call to where it left its parent.
+    const point = along(starts[i], end, 1 - ease(t));
     token.setAttribute('transform', `translate(${point.x} ${point.y})`);
     token.setAttribute('opacity', t < 1 ? 1 : 0);
     if (t < 1) flyFrame = requestAnimationFrame(tick);

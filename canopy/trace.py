@@ -19,9 +19,11 @@ def show(value):
     return repr(value)
 
 def label(value):
-    """How one item in a pile or line is written: letters as they are, the rest like show()."""
+    """How one item in a pile or line is written: letters as they are, a tree node as its value, the rest like show()."""
     if isinstance(value, str):
         return value
+    if isinstance(value, TreeNode):
+        return show(value.val)
     return show(value)
 
 def kinds(func):
@@ -106,8 +108,10 @@ def run(code, func, inputs):
         containers = {}  # what each pile and line holds right now
         for name, kind in kind_of.items():
             if name in frame.f_locals:
-                items = [label(v) for v in frame.f_locals[name]]
-                containers[name] = {"kind": kind, "items": items}
+                held = frame.f_locals[name]
+                items = [label(v) for v in held]
+                keys = [v.key for v in held if isinstance(v, TreeNode)]
+                containers[name] = {"kind": kind, "items": items, "keys": keys}
 
         steps.append({
             "event": event,

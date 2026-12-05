@@ -52,6 +52,16 @@ and everything else.
 - Sky and butter stay off the poster. They're about time, waiting and running
   now, and a poster is one still moment.
 
+## Player
+
+- The call tree is the same plum wood as the poster: a leaf call's twig is one
+  width, a branch is as wide as the twigs it holds up, and the trunk flares at
+  the ground. The trunk is never wider than a call's circle.
+- Code that never calls itself has one call, so there's no call tree to show.
+  The ground line moves to the top and the inputs hang from it.
+- In code with your own stack or queue, a tree node is sky while it waits in
+  one and peach once a local takes it out.
+
 ## Motion
 
 - 150ms: hovers, colour changes, things appearing.

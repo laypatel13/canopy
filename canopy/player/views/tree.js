@@ -52,6 +52,7 @@ function treeView(band, top, isFirst) {
     rootKey = tree.rootKey;
     const focus = steps[s].focus || {};          // which node each local is holding
     const params = args[steps[s].call] || {};   // the running call's arguments
+    const waiting = waitingAt(s);                // nodes in your stacks and queues
 
     for (const [key, place] of tree.places) {
       let shape = shapes.get(key);
@@ -68,12 +69,23 @@ function treeView(band, top, isFirst) {
       shape.from = { x: shape.x, y: shape.y };
       shape.to = place;
 
-      // Write the names of the locals holding this node. It turns sky while a
-      // waiting call holds it, and peach when the running call was given it.
+      // Write the names of the locals holding this node.
       const holders = Object.keys(focus).filter(local => focus[local] === key);
       shape.tag.textContent = holders.join(' ');
-      shape.g.classList.toggle('held', holders.length > 0);
-      shape.g.classList.toggle('here', holders.some(local => local in params));
+
+      if (containers.size > 0) {
+        // Code with your own stack or queue: a node is sky while it waits in
+        // one, and peach once a local takes it out to work on it.
+        const working = holders.some(local => !(local in params));
+        shape.g.classList.remove('held');
+        shape.g.classList.toggle('waiting', waiting.has(key));
+        shape.g.classList.toggle('here', working && !waiting.has(key));
+      } else {
+        // Recursive code: sky while a waiting call holds it, and peach when the
+        // running call was given it.
+        shape.g.classList.toggle('held', holders.length > 0);
+        shape.g.classList.toggle('here', holders.some(local => local in params));
+      }
     }
 
     // Hide nodes that are not in the tree any more.

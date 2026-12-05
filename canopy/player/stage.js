@@ -33,14 +33,25 @@ const bands = Object.keys(pictures[0]).map(name => {
   };
 });
 
-// The items in your stack or queue called name at step s. While another call
+// What your stack or queue called name holds at step s. While another call
 // is running, it isn't in that call's locals, so keep what it held last.
-function itemsAt(name, s) {
+function heldAt(name, s) {
   for (let k = s; k >= 0; k--) {
     const held = steps[k].containers && steps[k].containers[name];
-    if (held) return held.items;
+    if (held) return held;
   }
-  return [];
+  return { items: [], keys: [] };
+}
+
+function itemsAt(name, s) {
+  return heldAt(name, s).items;
+}
+
+// The keys of the tree nodes waiting in any of your stacks or queues at step s.
+function waitingAt(s) {
+  const keys = new Set();
+  containers.forEach(band => (heldAt(band.name, s).keys || []).forEach(key => keys.add(key)));
+  return keys;
 }
 
 // Your own stacks and queues get a band each, under the inputs. A stack is
@@ -66,10 +77,15 @@ containers.forEach(band => {
   bands.push(band);
 });
 
+// Code that never calls itself makes just one call, and a lone circle on a
+// stick says nothing. When there's an input to draw, leave it out: the ground
+// line moves up to the top and the input hangs from it.
+const oneCall = calls.length === 1 && bands.length > 0;
+
 // The whole drawing: wide enough for the call tree and the widest band.
 const widestBand = Math.min(2000, Math.max(0, ...bands.map(band => band.width)));
 const W = Math.max(720, maxX * GAP_X + 200, widestBand + 200);
-const groundY = maxDepth * GAP_Y + 170;
+const groundY = oneCall ? 40 : maxDepth * GAP_Y + 170;
 const soilTop = groundY + 50;
 const bandsHeight = bands.reduce((sum, band) => sum + band.height + 30, 0);
 const H = bands.length ? soilTop + bandsHeight + 40 : groundY + 60;

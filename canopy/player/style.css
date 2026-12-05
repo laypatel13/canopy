@@ -106,6 +106,7 @@ input[type=range] { width: 100%; accent-color: var(--peach); }
 .edge { fill: none; stroke: var(--plum); opacity: 0; transition: opacity var(--quick); }
 .edge.shown { opacity: 0.3; }
 .edge.live { opacity: 1; }
+.edge.wood { fill: var(--plum); stroke: none; }
 .call { opacity: 0; transition: opacity var(--quick); }
 .call.shown { opacity: 1; }
 .call circle { fill: var(--cream); stroke: var(--plum); stroke-width: 1.5; transition: fill var(--quick); }
@@ -128,7 +129,7 @@ input[type=range] { width: 100%; accent-color: var(--peach); }
 .in-node circle { fill: var(--lavender); stroke: var(--plum); stroke-width: 1.5; transition: fill var(--quick); }
 .in-node .val { fill: var(--plum); font: 500 var(--size-label) var(--mono); text-anchor: middle; dominant-baseline: central; }
 .in-node .tag { fill: var(--plum); font: var(--size-label) var(--mono); paint-order: stroke; stroke: var(--cream); stroke-width: 4px; stroke-linejoin: round; }
-.in-node.held circle { fill: var(--sky); }
+.in-node.held circle, .in-node.waiting circle { fill: var(--sky); }
 .in-node.here circle { fill: var(--peach); }
 .box rect { fill: var(--lavender); stroke: var(--lavender); stroke-width: 2; transition: fill var(--quick), stroke var(--quick); }
 .box .val { fill: var(--plum); font: 500 var(--size-text) var(--mono); text-anchor: middle; dominant-baseline: central; }
