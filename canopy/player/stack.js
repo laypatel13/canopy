@@ -21,6 +21,14 @@ function changedLocals(s) {
   return [];
 }
 
+// What changed on self since the step before, like self.best going from 2 to 3.
+function changedSelf(s) {
+  if (s === 0) return [];
+  const now = selfAt(s);
+  const before = selfAt(s - 1);
+  return Object.keys(now).filter(name => now[name] !== before[name]);
+}
+
 // Is this local worth showing? Arguments are already in the signature,
 // so only show one again if its value has changed.
 function worthShowing(i, local, value) {
@@ -41,9 +49,9 @@ function narrate(s) {
     return `${escapeHtml(signature(i))} returns <b>${escapeHtml(calls[i].returned)}</b>${to}`;
   }
   const fresh = changedLocals(s).filter(local => worthShowing(i, local, step.locals[local]));
-  if (fresh.length) {
-    return fresh.map(local => `<b>${escapeHtml(local)} = ${escapeHtml(step.locals[local])}</b>`).join(', ');
-  }
+  const said = fresh.map(local => `<b>${escapeHtml(local)} = ${escapeHtml(step.locals[local])}</b>`)
+    .concat(changedSelf(s).map(name => `<b>self.${escapeHtml(name)} = ${escapeHtml(selfAt(s)[name])}</b>`));
+  if (said.length) return said.join(', ');
   return `line ${step.line}`;
 }
 

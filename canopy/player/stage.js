@@ -77,6 +77,26 @@ containers.forEach(band => {
   bands.push(band);
 });
 
+// What your Solution keeps on self at step s, like {best: "2"}.
+function selfAt(s) {
+  return steps[s].self || {};
+}
+
+// Anything kept on self gets a band too, named self: a whiteboard every call
+// can read and write. Its pills are as wide as the longest value.
+const selfNames = [];
+let longestKept = 0;
+steps.forEach(step => {
+  for (const [name, value] of Object.entries(step.self || {})) {
+    if (!selfNames.includes(name)) selfNames.push(name);
+    longestKept = Math.max(longestKept, value.length);
+  }
+});
+if (selfNames.length) {
+  const pill = Math.max(64, Math.min(14, longestKept) * 9 + 28);
+  bands.push({ name: 'self', kind: 'board', names: selfNames, pill, height: selfNames.length * 42 + 12, width: pill + 200 });
+}
+
 // Code that never calls itself makes just one call, and a lone circle on a
 // stick says nothing. When there's an input to draw, leave it out: the ground
 // line moves up to the top and the input hangs from it.

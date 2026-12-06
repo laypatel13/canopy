@@ -1,5 +1,5 @@
-// The inputs, then your own stacks and queues, drawn under the ground in
-// bands, one under another. Each kind has its own view in views/.
+// The inputs, then your own stacks and queues, then what self keeps, drawn
+// under the ground in bands, one under another. Each kind has its own view in views/.
 
 // One view per kind. To draw a new kind, write its file in views/,
 // load it in index.html and add it here.
@@ -8,6 +8,7 @@ const views = {
   list: listView,
   pile: pileView,
   line: lineView,
+  board: boardView,
 };
 
 // Write a band's name at its top left.

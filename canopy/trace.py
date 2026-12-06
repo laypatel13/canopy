@@ -65,13 +65,14 @@ def run(code, func, inputs):
     """Run the solution on the inputs and record what happens.
 
     Returns three things:
-      steps:  one per event, with its line, the locals and a picture of the inputs
+      steps:  one per event, with its line, the locals, what self keeps and a picture of the inputs
       calls:  one per call, with the call that made it and what it returned
       answer: what the solution returned, written as text
     """
     space = {"TreeNode": TreeNode, "Optional": Optional, "List": List}
     exec(compile(code, "<solution>", "exec"), space)
-    solve = getattr(space["Solution"](), func.name)
+    solution = space["Solution"]()
+    solve = getattr(solution, func.name)
 
     steps = []
     calls = []
@@ -113,11 +114,15 @@ def run(code, func, inputs):
                 keys = [v.key for v in held if isinstance(v, TreeNode)]
                 containers[name] = {"kind": kind, "items": items, "keys": keys}
 
+        # What the Solution keeps on self, like self.best. Every call sees the same one.
+        kept = {name: show(value) for name, value in vars(solution).items()}
+
         steps.append({
             "event": event,
             "line": frame.f_lineno,
             "call": me,
             "locals": seen,
+            "self": kept,
             "picture": picture(inputs),
             "focus": focus,
             "containers": containers,

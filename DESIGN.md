@@ -64,6 +64,10 @@ and everything else.
   written beside them. Lists, stacks and queues keep their names.
 - In code with your own stack or queue, a tree node is sky while it waits in
   one and peach once a local takes it out.
+- What your Solution keeps on self, like self.best, gets its own band named
+  self, under the inputs: each value in a cream pill with its name beside it.
+  A value that just changed is mint, like a local that just changed, and the
+  sentence under the buttons says it (self.best = 3).
 
 ## Motion
 
