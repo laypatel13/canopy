@@ -40,7 +40,7 @@ main {
 /* ---- left side: title, buttons, code and call stack ---- */
 
 .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-header h1 { font: 800 var(--size-title)/1.05 var(--sans); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+header h1 { font: 800 var(--size-title)/1.05 var(--sans); letter-spacing: -0.02em; white-space: nowrap; }
 header p { font: 500 var(--size-summary)/1.35 var(--sans); color: var(--muted); margin-top: 8px; }
 h2 { font: var(--size-label)/1 var(--mono); color: var(--muted); margin-bottom: 12px; }
 

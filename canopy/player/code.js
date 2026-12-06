@@ -1,6 +1,23 @@
 // The title, the caption and the code panel.
 
-byId('title').textContent = run.name;
+// The name always stays on one line: a long one gets smaller until it fits.
+// Fit again once the font has loaded and whenever the window changes size.
+const title = byId('title');
+title.textContent = run.name;
+
+function fitTitle() {
+  title.style.fontSize = '';
+  const room = title.clientWidth;
+  const needed = title.scrollWidth;
+  if (needed > room) {
+    const size = parseFloat(getComputedStyle(title).fontSize);
+    title.style.fontSize = `${Math.floor(size * room / needed)}px`;
+  }
+}
+
+fitTitle();
+document.fonts.ready.then(fitTitle);
+addEventListener('resize', fitTitle);
 byId('summary').textContent = run.summary;
 document.title = `${run.name} · LeetCode ${run.number} · canopy`;
 
