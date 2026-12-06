@@ -22,15 +22,31 @@ USAGE = """usage:
   canopy 104 -p                                   a poster of the code"""
 
 
+def calls(func, name):
+    """Does func call name? self.name(...) and name(...) both count."""
+    for node in ast.walk(func):
+        if isinstance(node, ast.Call):
+            target = node.func
+            if isinstance(target, ast.Attribute) and target.attr == name:
+                return True
+            if isinstance(target, ast.Name) and target.id == name:
+                return True
+    return False
+
+
 def find_function(code):
-    """The first function in the code: the one LeetCode asks you to write."""
+    """The function LeetCode calls: the one no other function calls.
+    A helper like isMirror is called by isSymmetric, so it's skipped."""
     try:
         tree = ast.parse(code)
     except SyntaxError:
         return None
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef):
-            return node
+    funcs = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)]
+    for func in funcs:
+        others = [other for other in funcs if other is not func]
+        if not any(calls(other, func.name) for other in others):
+            return func
+    return funcs[0] if funcs else None
 
 
 def read_code(saved):
