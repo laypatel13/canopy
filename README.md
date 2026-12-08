@@ -53,7 +53,7 @@ I'll keep improving it along the way. Let's see if it gets me doing DSA regularl
 
 ## Not yet
 
-It draws binary trees and lists under the ground. Linked lists, grids, strings and dicts come when I get to those problems.
+It draws binary trees, lists, strings (as letters), stacks as piles, queues as lines, and what self keeps. Linked lists, grids and dicts come when I get to those problems.
 
 ## Inside
 
