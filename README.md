@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="media/logo.png" width="140" alt="canopy logo: the letters of canopy sitting on the tips of a tree">
+</p>
+
 # canopy
 
 I play my LeetCode solutions back as a growing tree, one call at a time. 😆
